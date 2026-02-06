@@ -14,10 +14,10 @@ from src.managers import S3Manager
 class ExampleTransform(BaseTransform):
     """Объединение и трансформация данных из нескольких источников."""
     
-    def __init__(self):
-        """Инициализация менеджера S3."""
+    def __init__(self, s3_manager: S3Manager):
+        """Инициализация с внедрением зависимостей."""
         super().__init__()
-        self.s3_manager = S3Manager()
+        self.s3_manager = s3_manager
         
         # Конфигурация путей в S3
         self.s3_bucket = "etl-data"
@@ -148,6 +148,7 @@ class ExampleTransform(BaseTransform):
 if __name__ == "__main__":
     """Точка входа для запуска шага трансформации."""
     from src.utils.logger import get_logger
+    from src.managers import s3_manager
     
     logger = get_logger(__name__)
     
@@ -159,7 +160,7 @@ if __name__ == "__main__":
     }
     
     # Создание и запуск шага трансформации
-    transformer = ExampleTransform()
+    transformer = ExampleTransform(s3_manager=s3_manager)
     result = transformer.run(input_data)
     
     # Вывод результата

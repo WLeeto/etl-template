@@ -16,10 +16,18 @@ from src.sql.extract_greenplum_users import EXTRACT_GREENPLUM_USERS
 class ExampleExtract(BaseExtract):
     """Извлечение данных из нескольких источников и сохранение в S3."""
     
-    def __init__(self):
-        #
+    def __init__(
+        self,
+        s3_manager: S3Manager,
+        ch_manager: ClickHouseManager,
+        gp_manager: GreenplumManager
+    ):
+        """Инициализация с внедрением зависимостей."""
         super().__init__()
-
+        self.s3_manager = s3_manager
+        self.ch_manager = ch_manager
+        self.gp_manager = gp_manager
+        
         # Конфигурация путей в S3
         self.s3_bucket = "etl-data"
         self.s3_temp_prefix = "temp/"
@@ -130,11 +138,16 @@ class ExampleExtract(BaseExtract):
 if __name__ == "__main__":
     """Точка входа для запуска шага извлечения."""
     from src.utils.logger import get_logger
+    from src.managers import s3_manager, ch_manager, gp_manager
     
     logger = get_logger(__name__)
     
     # Создание и запуск шага извлечения
-    extractor = ExampleExtract()
+    extractor = ExampleExtract(
+        s3_manager=s3_manager,
+        ch_manager=ch_manager,
+        gp_manager=gp_manager
+    )
     result = extractor.run()
     
     # Вывод результатов

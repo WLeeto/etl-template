@@ -18,11 +18,15 @@ from src.sql.load_count_records import LOAD_COUNT_RECORDS
 class ExampleLoad(BaseLoad):
     """Загрузка данных из S3 в Greenplum."""
     
-    def __init__(self):
-        """Инициализация менеджеров для работы с S3 и Greenplum."""
+    def __init__(
+        self,
+        s3_manager: S3Manager,
+        gp_manager: GreenplumManager
+    ):
+        """Инициализация с внедрением зависимостей."""
         super().__init__()
-        self.s3_manager = S3Manager()
-        self.gp_manager = GreenplumManager()
+        self.s3_manager = s3_manager
+        self.gp_manager = gp_manager
         
         # Конфигурация
         self.s3_bucket = "etl-data"
@@ -152,6 +156,7 @@ class ExampleLoad(BaseLoad):
 if __name__ == "__main__":
     """Точка входа для запуска шага загрузки."""
     from src.utils.logger import get_logger
+    from src.managers import s3_manager, gp_manager
     
     logger = get_logger(__name__)
     
@@ -159,7 +164,7 @@ if __name__ == "__main__":
     input_data = "processed/combined_20240101_120000.parquet"
     
     # Создание и запуск шага загрузки
-    loader = ExampleLoad()
+    loader = ExampleLoad(s3_manager=s3_manager, gp_manager=gp_manager)
     loader.run(input_data)
     
     logger.info("Шаг загрузки завершен")
